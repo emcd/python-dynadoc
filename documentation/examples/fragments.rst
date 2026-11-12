@@ -314,18 +314,21 @@ section for details):
 
 .. doctest:: Fragments
 
+    >>> import warnings
     >>> # Fragment table missing some keys
     >>> incomplete_fragments = {
     ...     'valid key': 'This fragment exists',
     ... }
     >>>
-    >>> @dynadoc.with_docstring( table = incomplete_fragments )
-    ... def example_function(
-    ...     param1: Annotated[ str, dynadoc.Fname( 'valid key' ) ],
-    ...     param2: Annotated[ int, dynadoc.Fname( 'missing key' ) ],
-    ... ) -> None:
-    ...     ''' Example function with missing fragment reference. '''
-    ...     pass
+    >>> with warnings.catch_warnings( ):
+    ...     warnings.simplefilter( 'ignore', RuntimeWarning )
+    ...     @dynadoc.with_docstring( table = incomplete_fragments )
+    ...     def example_function(
+    ...         param1: Annotated[ str, dynadoc.Fname( 'valid key' ) ],
+    ...         param2: Annotated[ int, dynadoc.Fname( 'missing key' ) ],
+    ...     ) -> None:
+    ...         ''' Example function with missing fragment reference. '''
+    ...         pass
     ...
     >>> print( example_function.__doc__ )  # doctest: +ELLIPSIS
     Example function with missing fragment reference.
