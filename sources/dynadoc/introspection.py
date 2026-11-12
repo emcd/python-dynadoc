@@ -134,8 +134,8 @@ def reduce_annotation(
     # if annotation_r is not _interfaces.absent: return annotation_r
     if isinstance( annotation, str ): # Cannot do much with unresolved strings.
         return cache.enter( annotation, annotation )
-    if isinstance( annotation, __.typx.ForwardRef ): # Extract string.
-        return cache.enter( annotation, annotation.__forward_arg__ )
+    if isinstance( annotation, __.typx.ForwardRef ):
+        return _reduce_forward_ref( annotation, context, adjuncts, cache )
     cache.enter( annotation ) # mark as incomplete
     return cache.enter(
         annotation,
@@ -150,16 +150,11 @@ def _access_annotations(
     #       to prevent 'NameError' from ruining everything.
     #       Would leave unresolvable strings as strings.
     # TODO? Option 'strict' to force resolution of all strings.
-    # TODO: Switch to '__.typx.get_annotations'.
     ''' Accesses annotations from documentable object. '''
-    # nomargs: _nomina.Variables = dict( eval_str = True )
-    # nomargs[ 'globals' ] = context.resolver_globals
-    # nomargs[ 'locals' ] = context.resolver_locals
     try:
-        # return __.types.MappingProxyType(
-        #     __.inspect.get_annotations( possessor, **nomargs ) )
         return __.types.MappingProxyType(
-            __.inspect.get_annotations( possessor ) )
+            __.typx.get_annotations(
+                possessor, format = __.typx.Format.FORWARDREF ) )
     except ( NameError, TypeError ) as exc:
         emessage = f"Cannot access annotations for {possessor!r}: {exc}"
         context.notifier( 'error', emessage )
@@ -642,3 +637,45 @@ def _reduce_annotation_for_callable(
     freturn_r = (
         reduce_annotation( freturn, context, adjuncts.copy( ), cache ) )
     return ( farguments_r, freturn_r )
+
+
+def _reduce_forward_ref(
+    annotation: __.typx.ForwardRef,
+    context: _context.Context,
+    adjuncts: _interfaces.AdjunctsData,
+    cache: _interfaces.AnnotationsCache,
+) -> __.typx.Any:
+    ''' Reduces ForwardRef annotation, resolving it when possible.
+
+        Falls back to the referenced string when resolution fails.
+    '''
+    resolution = _resolve_forward_ref( annotation, context )
+    if resolution is _interfaces.absent: # Extract string.
+        return cache.enter( annotation, annotation.__forward_arg__ )
+    cache.enter( annotation ) # mark as incomplete
+    return cache.enter(
+        annotation, reduce_annotation( resolution, context, adjuncts, cache ) )
+
+
+def _resolve_forward_ref(
+    annotation: __.typx.ForwardRef, context: _context.Context
+) -> __.typx.Any:
+    ''' Resolves ForwardRef annotation or returns absence sentinel.
+
+        Evaluation raising AttributeError, NameError, SyntaxError, or
+        TypeError produces the sentinel for fallback handling. Any other
+        exception propagates to the caller. This applies only to this
+        explicit retry and does not classify whether a failure came from
+        name lookup or from user code.
+    '''
+    globals_ = (
+        dict( context.resolver_globals )
+        if context.resolver_globals is not None else None )
+    locals_ = (
+        dict( context.resolver_locals )
+        if context.resolver_locals is not None else None )
+    try:
+        return __.typx.evaluate_forward_ref(
+            annotation, globals = globals_, locals = locals_ )
+    except ( AttributeError, NameError, SyntaxError, TypeError ):
+        return _interfaces.absent

@@ -337,12 +337,13 @@ def test_500_access_annotations_exception_handler( ):
     # Create an object that will cause get_annotations to fail
     problematic_object = types.ModuleType( 'test_module' )
     # Patch get_annotations to raise TypeError
-    original_get_annotations = inspect.get_annotations
+    typing_module = cache_import_module( f"{PACKAGE_NAME}.__" )
+    original_get_annotations = typing_module.typx.get_annotations
     def mock_get_annotations( obj, **kwargs ):
         if obj is problematic_object:
             raise TypeError( "Mock annotation access error" )
         return original_get_annotations( obj, **kwargs )
-    inspect.get_annotations = mock_get_annotations
+    typing_module.typx.get_annotations = mock_get_annotations
     try:
         # This should be a private function, so we need to access it
         result = introspection_module._access_annotations(
@@ -356,7 +357,7 @@ def test_500_access_annotations_exception_handler( ):
         assert "Mock annotation access error" in errors_captured[ 0 ]
     finally:
         # Restore original function
-        inspect.get_annotations = original_get_annotations
+        typing_module.typx.get_annotations = original_get_annotations
 
 
 def test_501_filter_reconstitute_annotation_exception_handler( ):
@@ -568,3 +569,152 @@ def test_504_introspect_class_scan_attributes( ):
     )
     assert unannotated_info.annotation is interfaces_module.absent
     assert unannotated_info.description is None
+
+
+def test_505_introspect_resolves_forward_ref( ):
+    ''' introspect resolves explicit ForwardRef annotations to types. '''
+    introspection_module = cache_import_module(
+        f"{PACKAGE_NAME}.introspection" )
+    context_module = cache_import_module( f"{PACKAGE_NAME}.context" )
+    interfaces_module = cache_import_module( f"{PACKAGE_NAME}.interfaces" )
+    typing_module = cache_import_module( f"{PACKAGE_NAME}.__" )
+    context = context_module.Context(
+        notifier = lambda level, msg: None,
+        fragment_rectifier = lambda fragment, source: fragment,
+        visibility_decider = (
+            lambda possessor, name, annotation, description: True )
+    )
+    introspection_control = context_module.IntrospectionControl( )
+    cache = interfaces_module.AnnotationsCache( )
+    table = { }
+    forward_int = typing_module.typx.ForwardRef( 'int' )
+    forward_str = typing_module.typx.ForwardRef( 'str' )
+    def documented_function( value: forward_int ) -> forward_str:
+        ''' Function with ForwardRef annotations. '''
+        return str( value )
+    result = introspection_module.introspect(
+        documented_function, context, introspection_control, cache, table
+    )
+    argument = next(
+        info for info in result
+        if isinstance( info, interfaces_module.ArgumentInformation ) )
+    assert argument.annotation is int
+    return_ = next(
+        info for info in result
+        if isinstance( info, interfaces_module.ReturnInformation ) )
+    assert return_.annotation is str
+
+
+def test_506_introspect_unresolvable_forward_ref( ):
+    ''' introspect documents unresolvable ForwardRef as string. '''
+    introspection_module = cache_import_module(
+        f"{PACKAGE_NAME}.introspection" )
+    context_module = cache_import_module( f"{PACKAGE_NAME}.context" )
+    interfaces_module = cache_import_module( f"{PACKAGE_NAME}.interfaces" )
+    typing_module = cache_import_module( f"{PACKAGE_NAME}.__" )
+    context = context_module.Context(
+        notifier = lambda level, msg: None,
+        fragment_rectifier = lambda fragment, source: fragment,
+        visibility_decider = (
+            lambda possessor, name, annotation, description: True )
+    )
+    introspection_control = context_module.IntrospectionControl( )
+    cache = interfaces_module.AnnotationsCache( )
+    table = { }
+    forward_missing = typing_module.typx.ForwardRef( 'NoSuchName' )
+    def documented_function( value: forward_missing ):
+        ''' Function with unresolvable ForwardRef annotation. '''
+    result = introspection_module.introspect(
+        documented_function, context, introspection_control, cache, table
+    )
+    argument = next(
+        info for info in result
+        if isinstance( info, interfaces_module.ArgumentInformation ) )
+    assert argument.annotation == 'NoSuchName'
+
+
+def test_507_access_annotations_uses_forwardref_format( ):
+    ''' _access_annotations requests FORWARDREF format. '''
+    introspection_module = cache_import_module(
+        f"{PACKAGE_NAME}.introspection" )
+    context_module = cache_import_module( f"{PACKAGE_NAME}.context" )
+    context = context_module.Context(
+        notifier = lambda level, msg: None,
+        fragment_rectifier = lambda fragment, source: fragment,
+        visibility_decider = (
+            lambda possessor, name, annotation, description: True )
+    )
+    typing_module = cache_import_module( f"{PACKAGE_NAME}.__" )
+    original_get_annotations = typing_module.typx.get_annotations
+    formats_captured = [ ]
+    def mock_get_annotations( obj, **kwargs ):
+        formats_captured.append( kwargs.get( 'format' ) )
+        return original_get_annotations( obj, **kwargs )
+    typing_module.typx.get_annotations = mock_get_annotations
+    try:
+        def documented_function( value: int ):
+            ''' Function with simple annotation. '''
+        result = introspection_module._access_annotations(
+            documented_function, context
+        )
+        assert result[ 'value' ] is int
+        assert formats_captured == [ typing_module.typx.Format.FORWARDREF ]
+    finally:
+        typing_module.typx.get_annotations = original_get_annotations
+
+
+def test_508_introspect_resolves_forward_ref_with_namespaces( ):
+    ''' introspect resolves ForwardRef with resolver namespaces. '''
+    introspection_module = cache_import_module(
+        f"{PACKAGE_NAME}.introspection" )
+    context_module = cache_import_module( f"{PACKAGE_NAME}.context" )
+    interfaces_module = cache_import_module( f"{PACKAGE_NAME}.interfaces" )
+    typing_module = cache_import_module( f"{PACKAGE_NAME}.__" )
+    context = context_module.Context(
+        notifier = lambda level, msg: None,
+        fragment_rectifier = lambda fragment, source: fragment,
+        visibility_decider = (
+            lambda possessor, name, annotation, description: True ),
+        resolver_globals = { 'Alias': int },
+    )
+    introspection_control = context_module.IntrospectionControl( )
+    cache = interfaces_module.AnnotationsCache( )
+    table = { }
+    forward_alias = typing_module.typx.ForwardRef( 'Alias' )
+    def documented_function( value: forward_alias ):
+        ''' Function with namespaced ForwardRef annotation. '''
+    result = introspection_module.introspect(
+        documented_function, context, introspection_control, cache, table
+    )
+    argument = next(
+        info for info in result
+        if isinstance( info, interfaces_module.ArgumentInformation ) )
+    assert argument.annotation is int
+
+
+def test_509_introspect_resolves_nested_forward_ref( ):
+    ''' introspect resolves ForwardRef to generic alias. '''
+    introspection_module = cache_import_module(
+        f"{PACKAGE_NAME}.introspection" )
+    context_module = cache_import_module( f"{PACKAGE_NAME}.context" )
+    interfaces_module = cache_import_module( f"{PACKAGE_NAME}.interfaces" )
+    typing_module = cache_import_module( f"{PACKAGE_NAME}.__" )
+    context = context_module.Context(
+        notifier = lambda level, msg: None,
+        fragment_rectifier = lambda fragment, source: fragment,
+        visibility_decider = (
+            lambda possessor, name, annotation, description: True )
+    )
+    introspection_control = context_module.IntrospectionControl( )
+    cache = interfaces_module.AnnotationsCache( )
+    table = { }
+    forward_nested = typing_module.typx.ForwardRef( 'list[int]' )
+    def documented_function( value: forward_nested ):
+        ''' Function with nested ForwardRef annotation. '''
+    result = introspection_module.introspect(
+        documented_function, context, introspection_control, cache, table
+    )
+    argument = next(
+        info for info in result
+        if isinstance( info, interfaces_module.ArgumentInformation ) )
+    assert argument.annotation == list[ int ]
