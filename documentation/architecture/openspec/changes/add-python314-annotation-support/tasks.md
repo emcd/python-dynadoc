@@ -37,6 +37,6 @@
 
 ## 6. Documentation
 
-- [ ] 6.1 Update architecture docs with Python 3.14+ support details
-- [ ] 6.2 Document new ResolutionMode options
-- [ ] 6.3 Add migration guide for codebases using forward references
+- [x] 6.1 Update architecture docs with Python 3.14+ support details
+- [x] 6.2 Document new ResolutionMode options
+- [x] 6.3 Add migration guide for codebases using forward references
