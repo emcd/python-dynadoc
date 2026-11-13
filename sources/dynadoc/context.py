@@ -68,6 +68,11 @@ class Context:
         __.typx.Optional[ _nomina.Variables ],
         _interfaces.Fname( 'resolver locals' ),
     ] = None
+    resolution_mode: __.typx.Annotated[
+        _interfaces.ResolutionModes,
+        _interfaces.Doc(
+            ''' How to handle unresolvable forward references. ''' ),
+    ] = _interfaces.ResolutionModes.Accept
 
     def with_invoker_globals(
         self,
@@ -83,7 +88,8 @@ class Context:
             introspection_limit_name = self.introspection_limit_name,
             invoker_globals = iglobals,
             resolver_globals = self.resolver_globals,
-            resolver_locals = self.resolver_locals )
+            resolver_locals = self.resolver_locals,
+            resolution_mode = self.resolution_mode )
 
 
 ContextArgument: __.typx.TypeAlias = __.typx.Annotated[

@@ -34,6 +34,7 @@ from .interfaces import (
     FragmentSources,
     Notifier,
     Raises,
+    ResolutionModes,
     ValuationModes,
     Visibilities,
     VisibilityDecider,

@@ -274,6 +274,45 @@ This allows proper resolution of forward references and string annotations that
 reference types not available in the default scope.
 
 
+Resolution Modes
+----------------
+
+By default, ``dynadoc`` operates in ACCEPT mode: forward references are
+resolved when possible and silently documented in their unresolved form
+otherwise. Existing codebases need no changes to keep this behavior.
+
+To validate documentation coverage instead, opt into STRICT mode, which
+issues an admonition for every reference left unresolved:
+
+.. doctest:: Configuration
+
+    >>> import dataclasses
+    >>> import warnings
+    >>> strict_context = dataclasses.replace(
+    ...     dynadoc.produce_context( ),
+    ...     resolution_mode = dynadoc.ResolutionModes.Strict,
+    ... )
+    >>>
+    >>> with warnings.catch_warnings( ):
+    ...     warnings.simplefilter( 'ignore', RuntimeWarning )
+    ...     @dynadoc.with_docstring( context = strict_context )
+    ...     def example_function( value: 'NoSuchName' ):
+    ...         ''' Example function with unresolvable annotation. '''
+    ...         pass
+    ...
+    >>> print( example_function.__doc__ )
+    Example function with unresolvable annotation.
+    <BLANKLINE>
+    :argument value:
+    :type value: NoSuchName
+
+The function is documented with the unresolved form, and the admonition
+(suppressed above to keep the output clean) would appear in the console
+during processing. Use STRICT mode in continuous integration to catch
+missing imports and unavailable names before they reach production
+documentation.
+
+
 Combining Configurations
 ===============================================================================
 

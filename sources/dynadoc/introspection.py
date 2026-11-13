@@ -133,6 +133,11 @@ def reduce_annotation(
     #       Need to ensure copy of adjuncts data is retrieved too.
     # if annotation_r is not _interfaces.absent: return annotation_r
     if isinstance( annotation, str ): # Cannot do much with unresolved strings.
+        if context.resolution_mode is _interfaces.ResolutionModes.Strict:
+            emessage = (
+                f"String annotation {annotation!r} left unresolved "
+                "in STRICT mode; documenting as string." )
+            context.notifier( 'admonition', emessage )
         return cache.enter( annotation, annotation )
     if isinstance( annotation, __.typx.ForwardRef ):
         return _reduce_forward_ref( annotation, context, adjuncts, cache )
@@ -651,6 +656,11 @@ def _reduce_forward_ref(
     '''
     resolution = _resolve_forward_ref( annotation, context )
     if resolution is _interfaces.absent: # Extract string.
+        if context.resolution_mode is _interfaces.ResolutionModes.Strict:
+            emessage = (
+                f"Forward reference {annotation.__forward_arg__!r} "
+                "left unresolved in STRICT mode; documenting as string." )
+            context.notifier( 'admonition', emessage )
         return cache.enter( annotation, annotation.__forward_arg__ )
     cache.enter( annotation ) # mark as incomplete
     return cache.enter(

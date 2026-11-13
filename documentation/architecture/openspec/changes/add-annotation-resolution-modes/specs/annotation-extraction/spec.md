@@ -39,11 +39,18 @@ Priority: High
 
 #### Scenario: Resolution Failure Handling
 - **WHEN** a `ForwardRef` cannot be resolved
-- **AND** resolution mode is `ACCEPT`
-- **THEN** a warning is issued via the notifier
+- **AND** resolution mode is `STRICT`
+- **THEN** an admonition is issued via the notifier
+- **AND** the forward reference string is used as fallback documentation
+
+#### Scenario: Silent Fallback in ACCEPT Mode
+- **WHEN** a `ForwardRef` cannot be resolved
+- **AND** resolution mode is `ACCEPT` (default)
+- **THEN** no notification is issued
 - **AND** the forward reference string is used as fallback documentation
 
 #### Scenario: Custom Evaluation Context
-- **WHEN** custom globals or locals are provided via `IntrospectionControl`
+- **WHEN** custom globals or locals are provided via `Context`
+  (`resolver_globals`, `resolver_locals`)
 - **THEN** the custom context is used for forward reference evaluation
 - **AND** the custom context takes precedence over inferred context

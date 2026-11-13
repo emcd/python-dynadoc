@@ -718,3 +718,146 @@ def test_509_introspect_resolves_nested_forward_ref( ):
         info for info in result
         if isinstance( info, interfaces_module.ArgumentInformation ) )
     assert argument.annotation == list[ int ]
+
+
+def test_510_strict_warns_on_unresolvable_forward_ref( ):
+    ''' STRICT mode warns about unresolvable ForwardRef objects. '''
+    introspection_module = cache_import_module(
+        f"{PACKAGE_NAME}.introspection" )
+    context_module = cache_import_module( f"{PACKAGE_NAME}.context" )
+    interfaces_module = cache_import_module( f"{PACKAGE_NAME}.interfaces" )
+    typing_module = cache_import_module( f"{PACKAGE_NAME}.__" )
+    # Capture notifications
+    notifications_captured = [ ]
+    def capture_notifier( level, message ):
+        notifications_captured.append( ( level, message ) )
+    context = context_module.Context(
+        notifier = capture_notifier,
+        fragment_rectifier = lambda fragment, source: fragment,
+        visibility_decider = (
+            lambda possessor, name, annotation, description: True ),
+        resolution_mode = interfaces_module.ResolutionModes.Strict,
+    )
+    introspection_control = context_module.IntrospectionControl( )
+    cache = interfaces_module.AnnotationsCache( )
+    table = { }
+    forward_missing = typing_module.typx.ForwardRef( 'NoSuchName' )
+    def documented_function( value: forward_missing ):
+        ''' Function with unresolvable ForwardRef annotation. '''
+    result = introspection_module.introspect(
+        documented_function, context, introspection_control, cache, table
+    )
+    argument = next(
+        info for info in result
+        if isinstance( info, interfaces_module.ArgumentInformation ) )
+    # Documents unresolved form after warning
+    assert argument.annotation == 'NoSuchName'
+    assert len( notifications_captured ) == 1
+    level, message = notifications_captured[ 0 ]
+    assert level == 'admonition'
+    assert 'NoSuchName' in message
+
+
+def test_511_strict_warns_on_string_annotation( ):
+    ''' STRICT mode warns about unresolved string annotations. '''
+    introspection_module = cache_import_module(
+        f"{PACKAGE_NAME}.introspection" )
+    context_module = cache_import_module( f"{PACKAGE_NAME}.context" )
+    interfaces_module = cache_import_module( f"{PACKAGE_NAME}.interfaces" )
+    # Capture notifications
+    notifications_captured = [ ]
+    def capture_notifier( level, message ):
+        notifications_captured.append( ( level, message ) )
+    context = context_module.Context(
+        notifier = capture_notifier,
+        fragment_rectifier = lambda fragment, source: fragment,
+        visibility_decider = (
+            lambda possessor, name, annotation, description: True ),
+        resolution_mode = interfaces_module.ResolutionModes.Strict,
+    )
+    introspection_control = context_module.IntrospectionControl( )
+    cache = interfaces_module.AnnotationsCache( )
+    table = { }
+    def documented_function( value ):
+        ''' Function with string annotation. '''
+    documented_function.__annotations__ = { 'value': 'NoSuchName' }
+    result = introspection_module.introspect(
+        documented_function, context, introspection_control, cache, table
+    )
+    argument = next(
+        info for info in result
+        if isinstance( info, interfaces_module.ArgumentInformation ) )
+    # Documents unresolved form after warning
+    assert argument.annotation == 'NoSuchName'
+    assert len( notifications_captured ) == 1
+    level, message = notifications_captured[ 0 ]
+    assert level == 'admonition'
+    assert 'NoSuchName' in message
+
+
+def test_512_accept_silent_on_unresolvable_forward_ref( ):
+    ''' ACCEPT mode falls back silently for unresolvable ForwardRef. '''
+    introspection_module = cache_import_module(
+        f"{PACKAGE_NAME}.introspection" )
+    context_module = cache_import_module( f"{PACKAGE_NAME}.context" )
+    interfaces_module = cache_import_module( f"{PACKAGE_NAME}.interfaces" )
+    typing_module = cache_import_module( f"{PACKAGE_NAME}.__" )
+    # Capture notifications
+    notifications_captured = [ ]
+    def capture_notifier( level, message ):
+        notifications_captured.append( ( level, message ) )
+    context = context_module.Context(
+        notifier = capture_notifier,
+        fragment_rectifier = lambda fragment, source: fragment,
+        visibility_decider = (
+            lambda possessor, name, annotation, description: True ),
+        resolution_mode = interfaces_module.ResolutionModes.Accept,
+    )
+    introspection_control = context_module.IntrospectionControl( )
+    cache = interfaces_module.AnnotationsCache( )
+    table = { }
+    forward_missing = typing_module.typx.ForwardRef( 'NoSuchName' )
+    def documented_function( value: forward_missing ):
+        ''' Function with unresolvable ForwardRef annotation. '''
+    result = introspection_module.introspect(
+        documented_function, context, introspection_control, cache, table
+    )
+    argument = next(
+        info for info in result
+        if isinstance( info, interfaces_module.ArgumentInformation ) )
+    assert argument.annotation == 'NoSuchName'
+    assert notifications_captured == [ ]
+
+
+def test_513_accept_resolves_forward_ref( ):
+    ''' ACCEPT mode resolves ForwardRef objects when possible. '''
+    introspection_module = cache_import_module(
+        f"{PACKAGE_NAME}.introspection" )
+    context_module = cache_import_module( f"{PACKAGE_NAME}.context" )
+    interfaces_module = cache_import_module( f"{PACKAGE_NAME}.interfaces" )
+    typing_module = cache_import_module( f"{PACKAGE_NAME}.__" )
+    # Capture notifications
+    notifications_captured = [ ]
+    def capture_notifier( level, message ):
+        notifications_captured.append( ( level, message ) )
+    context = context_module.Context(
+        notifier = capture_notifier,
+        fragment_rectifier = lambda fragment, source: fragment,
+        visibility_decider = (
+            lambda possessor, name, annotation, description: True ),
+        resolution_mode = interfaces_module.ResolutionModes.Accept,
+    )
+    introspection_control = context_module.IntrospectionControl( )
+    cache = interfaces_module.AnnotationsCache( )
+    table = { }
+    forward_int = typing_module.typx.ForwardRef( 'int' )
+    def documented_function( value: forward_int ):
+        ''' Function with resolvable ForwardRef annotation. '''
+    result = introspection_module.introspect(
+        documented_function, context, introspection_control, cache, table
+    )
+    argument = next(
+        info for info in result
+        if isinstance( info, interfaces_module.ArgumentInformation ) )
+    assert argument.annotation is int
+    assert notifications_captured == [ ]

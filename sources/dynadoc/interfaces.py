@@ -239,6 +239,17 @@ class ValuationModes( __.enum.Enum ):
     Surrogate   = __.enum.auto( )
 
 
+class ResolutionModes( __.enum.Enum ):
+    ''' Annotation for how forward references are resolved.
+
+        Accept means to resolve when possible and fall back silently.
+        Strict means to warn about references left unresolved.
+    '''
+
+    Accept      = __.enum.auto( )
+    Strict      = __.enum.auto( )
+
+
 @__.dcls.dataclass( frozen = True, kw_only = True, slots = True )
 class Default:
     ''' How to process default value. '''

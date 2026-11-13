@@ -14,11 +14,15 @@ by default, providing better forward reference handling automatically.
 
 ## What Changes
 
-- Add `ResolutionMode` enum with `STRICT` and `ACCEPT` modes (PARSE deferred)
-- ACCEPT mode uses `typing_extensions.get_annotations` with FORWARDREF format by default
-- STRICT mode issues warnings for unresolved ForwardRef objects
-- Integrate `typing_extensions.evaluate_forward_ref` for ForwardRef resolution
-- Enhance `_access_annotations` with better error handling and namespace inference
+- Add `ResolutionModes` enum in `interfaces.py` with `Strict` and `Accept`
+  modes (PARSE deferred)
+- Add `resolution_mode` field to `Context` (default `Accept`)
+- ACCEPT mode resolves forward references when possible, else falls back
+  silently to the unresolved form
+- STRICT mode issues admonitions for unresolved ForwardRef objects and
+  string annotations, documenting the unresolved form
+- Builds on `add-python314-annotation-support` (FORWARDREF access and
+  `evaluate_forward_ref` integration) for the resolution machinery
 
 ## Impact
 
