@@ -281,7 +281,7 @@ By default, ``dynadoc`` operates in ACCEPT mode: forward references are
 resolved when possible and silently documented in their unresolved form
 otherwise. Existing codebases need no changes to keep this behavior, with
 one exception: a resolvable explicit ``ForwardRef`` is now documented as
-<its resolved type rather than the reference string. Unresolvable
+its resolved type rather than the reference string. Unresolvable
 references render exactly as before, with one boundary: evaluation
 raising ``AttributeError``, ``NameError``, ``SyntaxError``, or
 ``TypeError`` falls back to the unresolved form, while any other

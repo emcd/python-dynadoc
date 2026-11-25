@@ -8,7 +8,7 @@ codebases using forward references or string annotations. A configurable
 resolution mode would enable stricter validation and richer documentation
 extraction.
 
-With `typing-extensions >= 4.13.0` now required (see `add-python314-annotation-support`),
+With `typing-extensions >= 4.14.0` now required (see `add-python314-annotation-support`),
 FORWARDREF format is always available. ACCEPT mode will use FORWARDREF format
 by default, providing better forward reference handling automatically.
 

@@ -33,14 +33,14 @@ Priority: Critical
 
 ### Requirement: Backward Compatibility via typing_extensions
 
-The system SHALL use `typing_extensions` >= 4.13.0 to provide FORWARDREF
+The system SHALL use `typing_extensions` >= 4.14.0 to provide FORWARDREF
 format support on Python 3.12-3.13.
 
 Priority: Critical
 
 #### Scenario: typing_extensions ForwardRef Support
-- **WHEN** running on Python 3.10-3.13
-- **AND** `typing_extensions` >= 4.13.0 is installed (required dependency)
+- **WHEN** running on Python 3.12-3.13
+- **AND** `typing_extensions` >= 4.14.0 is installed (required dependency)
 - **THEN** the system uses `typing_extensions.get_annotations` with FORWARDREF format
 - **AND** forward references are handled consistently across all Python versions
 

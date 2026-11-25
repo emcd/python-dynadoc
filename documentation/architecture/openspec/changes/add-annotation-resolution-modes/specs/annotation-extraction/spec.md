@@ -8,7 +8,7 @@ annotations.
 
 Priority: High
 
-#### Scenario: STRICT Mode Rejects Unresolved References
+#### Scenario: STRICT Mode Flags Unresolved References
 - **WHEN** resolution mode is set to `STRICT`
 - **AND** an annotation contains an unresolved `ForwardRef` or string annotation
 - **THEN** an admonition is issued via the notifier

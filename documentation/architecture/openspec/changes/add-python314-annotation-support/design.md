@@ -10,10 +10,10 @@ versions.
 ## Goals / Non-Goals
 
 **Goals:**
-- Support forward references consistently across Python 3.10-3.14+
+- Support forward references consistently across Python 3.12-3.15
 - Use `typing_extensions.get_annotations` with FORWARDREF format when available
 - Use `typing_extensions.evaluate_forward_ref` for ForwardRef resolution
-- Maintain backward compatibility when typing_extensions < 4.13.0
+- Maintain backward compatibility when typing_extensions < 4.14.0
 
 **Non-Goals:**
 - Drop support for Python 3.10-3.13
@@ -25,7 +25,7 @@ versions.
 ### Decision: Use typing_extensions as primary mechanism
 
 **What:** Use `typing_extensions.get_annotations(obj, format=Format.FORWARDREF)`
-as the primary annotation access method when typing_extensions >= 4.13.0 is
+as the primary annotation access method when typing_extensions >= 4.14.0 is
 available.
 
 **Why:** This provides consistent FORWARDREF behavior across all supported
@@ -41,12 +41,15 @@ provides a "rough approximation" of PEP 649 behavior on older Python.
 
 ### Decision: Fallback strategy for older typing_extensions
 
-**What:** Require `typing-extensions >= 4.13.0` in pyproject.toml. No fallback
+**What:** Require `typing-extensions >= 4.14.0` in pyproject.toml. No fallback
 logic for older versions.
 
 **Why:** Simplifies code by eliminating version detection and fallback paths.
 typing-extensions is already a dependency; bumping the minimum version is
-straightforward. Users can easily upgrade typing-extensions.
+straightforward. Users can easily upgrade typing-extensions. The 4.14.0
+floor (rather than 4.13.0) is required because earlier `Format` enum
+values do not align with the native 3.14 `annotationlib.Format`, causing
+`ValueError` on Python 3.14.
 
 **Alternatives considered:**
 1. Support older typing-extensions with fallback logic — Rejected because it
@@ -72,17 +75,18 @@ handles None → NoneType conversion, providing better documentation quality.
 
 ## Migration Plan
 
-1. Add typing_extensions >= 4.13.0 as optional dependency (already present)
+1. Require typing_extensions >= 4.14.0 as a dependency (floor raised from
+   4.13.0: earlier `Format` enum values misalign with native 3.14 formats)
 2. Update `_access_annotations` to use typing_extensions when available
 3. Add feature detection for `evaluate_forward_ref`
-4. Test with Python 3.10, 3.12, 3.14 and typing_extensions 4.12, 4.13+
+4. Test with Python 3.12-3.15 at both the 4.14.0 floor and the latest release
 5. Update documentation with new ResolutionMode options
 
 ## Open Questions
 
 ### Should we add a ResolutionMode specifically for FORWARDREF format?
 
-**Recommendation:** No. With `typing-extensions >= 4.13.0` required, FORWARDREF
+**Recommendation:** No. With `typing-extensions >= 4.14.0` required, FORWARDREF
 should be the default behavior for ACCEPT mode. Users get better forward
 reference handling automatically. STRICT mode remains useful for users who
 want warnings about unresolved references. No new mode needed.

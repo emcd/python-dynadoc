@@ -15,14 +15,16 @@ Key changes in Python 3.14:
 - Forward references can now be represented as `ForwardRef` proxy objects
 
 **Important:** While `annotationlib` is only available in Python 3.14+,
-`typing_extensions` 4.13.0+ provides backports of the key features we need:
+`typing_extensions` 4.14.0+ provides backports of the key features we need:
 
-- `typing_extensions.get_annotations(obj, format=Format.FORWARDREF)` — Works on 3.10+
+- `typing_extensions.get_annotations(obj, format=Format.FORWARDREF)` — Works on 3.12+
 - `typing_extensions.evaluate_forward_ref()` — Evaluates ForwardRef objects
 - `typing_extensions.Format` enum — VALUE, FORWARDREF, STRING formats
 
 This means we can use FORWARDREF format for forward reference handling
-across all supported Python versions (3.10+), not just 3.14+.
+across all supported Python versions (3.12+), not just 3.14+. (Versions
+4.13.x predate the native 3.14 `Format` alignment and raise `ValueError`
+there, hence the 4.14.0 floor.)
 
 ## What Changes
 
