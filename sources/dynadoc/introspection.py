@@ -386,7 +386,7 @@ def _introspect_function(
     annotations = _access_annotations( possessor, context )
     if not annotations: return ( )
     informations: list[ _interfaces.InformationBase ] = [ ]
-    try: signature = __.inspect.signature( possessor )
+    try: signature = _signature( possessor )
     except ValueError as exc:
         context.notifier(
             'error',
@@ -689,3 +689,21 @@ def _resolve_forward_ref(
             annotation, globals = globals_, locals = locals_ )
     except ( AttributeError, NameError, SyntaxError, TypeError ):
         return _interfaces.absent
+
+
+def _signature(
+    possessor: __.cabc.Callable[ ..., __.typx.Any ], /,
+) -> __.inspect.Signature:
+    ''' Computes signature without eager annotation evaluation.
+
+        On Python 3.14+, annotations evaluate lazily, so the default
+        signature computation can raise for unresolvable names.
+        FORWARDREF format preserves them instead.
+    '''
+    # typing_extensions.Format mirrors annotationlib.Format and is accepted
+    # by inspect.signature where the annotation_format parameter exists.
+    nomargs: dict[ str, __.typx.Any ] = { }
+    # Version-specific branch: only 3.14+ interpreters take the first path.
+    if __.sys.version_info >= ( 3, 14 ):  # pragma: no cover
+        nomargs[ 'annotation_format' ] = __.typx.Format.FORWARDREF
+    return __.inspect.signature( possessor, **nomargs )
