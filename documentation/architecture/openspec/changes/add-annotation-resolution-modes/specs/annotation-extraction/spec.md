@@ -11,13 +11,15 @@ Priority: High
 #### Scenario: STRICT Mode Rejects Unresolved References
 - **WHEN** resolution mode is set to `STRICT`
 - **AND** an annotation contains an unresolved `ForwardRef` or string annotation
-- **THEN** a warning is issued via the notifier
+- **THEN** an admonition is issued via the notifier
 - **AND** the annotation is documented with its unresolved form
 
 #### Scenario: ACCEPT Mode Preserves Current Behavior
 - **WHEN** resolution mode is set to `ACCEPT` (default)
-- **THEN** annotations are processed as-is, preserving backward compatibility
-- **AND** `ForwardRef` objects are documented using their `__forward_arg__` string
+- **AND** a `ForwardRef` resolves using available globals/locals
+- **THEN** the resolved type is used for documentation generation
+- **AND** unresolvable references are processed as-is, preserving backward compatibility
+- **AND** unresolvable `ForwardRef` objects are documented using their `__forward_arg__` string
 
 #### Scenario: Enhanced ACCEPT Mode Attempts Resolution
 - **WHEN** resolution mode is set to `ACCEPT`

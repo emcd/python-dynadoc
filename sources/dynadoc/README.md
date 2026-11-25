@@ -28,7 +28,8 @@ The system architecture follows a pipeline pattern with four primary layers:
 Examines Python objects to extract documentable information:
 
 * **Annotation Access**: Retrieves annotations from modules, classes, and
-  functions using `inspect.get_annotations`
+  functions using `typing_extensions.get_annotations` with `FORWARDREF`
+  format
 * **Annotation Reduction**: Processes complex generic types (`List[T]`,
   `Dict[K,V]`, `Annotated[T, ...]`) to extract base types and metadata
 * **Information Extraction**: Creates structured information objects

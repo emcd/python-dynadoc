@@ -279,7 +279,13 @@ Resolution Modes
 
 By default, ``dynadoc`` operates in ACCEPT mode: forward references are
 resolved when possible and silently documented in their unresolved form
-otherwise. Existing codebases need no changes to keep this behavior.
+otherwise. Existing codebases need no changes to keep this behavior, with
+one exception: a resolvable explicit ``ForwardRef`` is now documented as
+<its resolved type rather than the reference string. Unresolvable
+references render exactly as before, with one boundary: evaluation
+raising ``AttributeError``, ``NameError``, ``SyntaxError``, or
+``TypeError`` falls back to the unresolved form, while any other
+exception raised while evaluating an annotation expression propagates.
 
 To validate documentation coverage instead, opt into STRICT mode, which
 issues an admonition for every reference left unresolved:
@@ -311,6 +317,16 @@ The function is documented with the unresolved form, and the admonition
 during processing. Use STRICT mode in continuous integration to catch
 missing imports and unavailable names before they reach production
 documentation.
+
+.. note::
+
+   Both deferred annotation access and forward reference resolution can
+   execute code: retrieving annotations may evaluate lazily defined
+   expressions, and resolution executes the reference in the resolver
+   namespaces. Trust the annotated objects, their annotation and
+   reference inputs, and the configured resolver namespaces; document
+   only objects you trust. ACCEPT and STRICT control diagnostics, not
+   safety.
 
 
 Combining Configurations
