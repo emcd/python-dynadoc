@@ -26,7 +26,3 @@
 - [x] 4.1 Update architecture docs with resolution mode details
 - [x] 4.2 Add examples showing STRICT vs ACCEPT mode behavior
 - [x] 4.3 Document migration path for existing codebases
-
-## 5. Deferred
-
-- [ ] 5.1 PARSE mode (AST-based string annotation parsing) — future enhancement

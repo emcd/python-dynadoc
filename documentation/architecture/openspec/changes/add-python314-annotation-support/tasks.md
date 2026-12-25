@@ -21,22 +21,15 @@
 - [x] 3.2 Update annotation reduction to handle ForwardRef proxy objects
 - [x] 3.3 Test with complex forward reference scenarios
 
-## 4. Documentation Format Support
+## 4. Testing
 
-- [ ] 4.1 Evaluate STRING format for documentation generation
-- [ ] 4.2 Determine if STRING format improves documentation quality
-- [ ] 4.3 Add STRING format as an option in ResolutionMode
+- [x] 4.1 Add tests for Python 3.14+ annotation access
+- [x] 4.2 Add tests for typing_extensions FORWARDREF format
+- [x] 4.3 Add tests for forward reference handling
+- [x] 4.4 Add tests for backward compatibility
 
-## 5. Testing
+## 5. Documentation
 
-- [x] 5.1 Add tests for Python 3.14+ annotation access
-- [x] 5.2 Add tests for typing_extensions FORWARDREF format
-- [x] 5.3 Add tests for forward reference handling
-- [x] 5.4 Add tests for backward compatibility
-- [ ] 5.5 Test with real-world codebases using forward references
-
-## 6. Documentation
-
-- [x] 6.1 Update architecture docs with Python 3.14+ support details
-- [x] 6.2 Document new ResolutionMode options
-- [x] 6.3 Add migration guide for codebases using forward references
+- [x] 5.1 Update architecture docs with Python 3.14+ support details
+- [x] 5.2 Document new ResolutionMode options
+- [x] 5.3 Add migration guide for codebases using forward references

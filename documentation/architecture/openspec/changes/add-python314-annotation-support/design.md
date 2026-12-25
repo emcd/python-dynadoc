@@ -1,9 +1,9 @@
 ## Context
 
 Dynadoc needs to handle forward references in type annotations across all
-supported Python versions (3.10+). Python 3.14 introduces PEP 649 lazy
+supported Python versions (3.12+). Python 3.14 introduces PEP 649 lazy
 annotation evaluation with new `__annotate__` descriptor and `annotationlib`
-module. However, `typing_extensions` 4.13.0+ provides backports of the key
+module. However, `typing_extensions` 4.14.0+ provides backports of the key
 features we need, allowing us to support FORWARDREF format on older Python
 versions.
 
@@ -13,12 +13,11 @@ versions.
 - Support forward references consistently across Python 3.12-3.15
 - Use `typing_extensions.get_annotations` with FORWARDREF format when available
 - Use `typing_extensions.evaluate_forward_ref` for ForwardRef resolution
-- Maintain backward compatibility when typing_extensions < 4.14.0
+- Require typing-extensions >= 4.14.0 with no fallback for older versions
 
 **Non-Goals:**
-- Drop support for Python 3.10-3.13
-- Require typing_extensions (it's already a dependency, but we handle absence)
-- Implement full SOURCE format support (can be added later)
+- Drop support for Python < 3.12
+- Implement full SOURCE format support (tracked separately)
 
 ## Decisions
 
@@ -29,7 +28,7 @@ as the primary annotation access method when typing_extensions >= 4.14.0 is
 available.
 
 **Why:** This provides consistent FORWARDREF behavior across all supported
-Python versions (3.10+), not just 3.14+. The typing_extensions backport
+Python versions (3.12+), not just 3.14+. The typing_extensions backport
 provides a "rough approximation" of PEP 649 behavior on older Python.
 
 **Alternatives considered:**
@@ -78,7 +77,7 @@ handles None → NoneType conversion, providing better documentation quality.
 1. Require typing_extensions >= 4.14.0 as a dependency (floor raised from
    4.13.0: earlier `Format` enum values misalign with native 3.14 formats)
 2. Update `_access_annotations` to use typing_extensions when available
-3. Add feature detection for `evaluate_forward_ref`
+3. Integrate `typing_extensions.evaluate_forward_ref` for ForwardRef resolution
 4. Test with Python 3.12-3.15 at both the 4.14.0 floor and the latest release
 5. Update documentation with new ResolutionMode options
 
